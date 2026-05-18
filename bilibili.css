@@ -1,0 +1,48 @@
+// ==UserScript==
+// @name         B站主页推荐视频排布修改 (2行5列)
+// @namespace    http://tampermonkey.net/
+// @version      1.0
+// @description  隐藏B站首页左侧轮播广告，强制将推荐视频修改为2行5列整齐排布
+// @author       Gemini
+// @match        *://www.bilibili.com/*
+// @grant        GM_addStyle
+// @run-at       document-start
+// ==/UserScript==
+// @match           *://*.bilibili.com/*
+// @exclude         *://api.bilibili.com/*
+// @exclude         *://api.*.bilibili.com/*
+
+(function() {
+    'use strict';
+
+    // 注入自定义 CSS
+    const customCSS = `
+        /* 1. 彻底隐藏左侧的轮播图/广告推广位 */
+        .recommended-swipe, 
+        .carousel-box {
+            display: none !important;
+        }
+
+        /* 2. 强制外层推荐容器的网格为 5 列，每列等宽 (1fr) */
+        .bili-grid {
+            display: grid !important;
+            grid-template-columns: repeat(5, 1fr) !important;
+        }
+
+        /* 3. 重置所有子元素的占位属性 */
+        /* B站默认会给轮播图分配 grid-area 让它跨行跨列，这里将所有卡片重置为自动顺延 */
+        .bili-grid > * {
+            grid-area: auto !important;
+            margin-top: 0 !important;
+        }
+
+        /* 4. 微调：去掉一些原本为了给轮播图让位而产生的额外空隙 */
+        .bili-grid > .bili-video-card {
+            margin-bottom: 20px !important;
+        }
+    `;
+
+    // 使用油猴自带的 GM_addStyle API 安全地注入样式
+    GM_addStyle(customCSS);
+
+})();
